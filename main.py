@@ -408,9 +408,10 @@ COUNTRIES = {
     "ir": {"name": "Iran",          "flag": "🇮🇷"},
     "br": {"name": "Brazil",        "flag": "🇧🇷"},
     "be": {"name": "Belgium",       "flag": "🇧🇪"},
+    "il": {"name": "Israel",        "flag": "🇮🇱"},
 }
 
-MAX_NODES = 17
+MAX_NODES = 19
 
 NODE_SETTINGS_KEYS = (
     "panel_role",
@@ -1050,16 +1051,16 @@ async def _detect_public_host(request: Request, call_next):
         if token is not None:
             _request_host_ctx.reset(token)
 
-# دامنه‌ی ثابت پنل — همه‌ی کانفیگ‌ها (چه از UI، چه از تلگرام، چه از بک‌گراند)
-# با این دامنه ساخته می‌شن، نه دامنه‌ی خودِ Render/Railway.
-FIXED_DOMAIN = "mmdof.ipv64.net"
-
 def get_domain() -> str:
-    # همیشه دامنه‌ی ثابت رو برگردون (اولویت مطلق)
-    env_public = (os.environ.get("PUBLIC_DOMAIN") or "").strip()
-    if env_public:
-        return env_public.replace("https://", "").replace("http://", "").split("/")[0]
-    return FIXED_DOMAIN
+    ctx_host = _request_host_ctx.get()
+    if ctx_host:
+        return ctx_host
+    return (
+        os.environ.get("RENDER_EXTERNAL_URL")
+        or os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+        or os.environ.get("PUBLIC_DOMAIN")
+        or "localhost"
+    ).replace("https://", "").replace("http://", "")
     
 def generate_vless_link(
     uuid: str,
@@ -4868,6 +4869,8 @@ body[dir="rtl"]{direction:rtl;text-align:right}
                 <option value="15">15 - 🇦🇪 UAE</option>
                 <option value="16">16 - 🇰🇷 South Korea</option>
                 <option value="17">17 - 🇧🇷 Brazil</option>
+                <option value="18">18 - 🇹🇷 Turkey</option>
+                <option value="19">19 - 🇮🇱 Israel</option>
               </select>
               <div style="font-size:10px;color:var(--text3);margin-top:4px">توی پنل Master، توی کدوم اسلات قرار داری؟</div>
             </div>

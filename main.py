@@ -1051,16 +1051,16 @@ async def _detect_public_host(request: Request, call_next):
         if token is not None:
             _request_host_ctx.reset(token)
 
-# دامنه‌ی ثابت پنل — همه‌ی کانفیگ‌ها (چه از UI، چه از تلگرام، چه از بک‌گراند)
-# با این دامنه ساخته می‌شن، نه دامنه‌ی خودِ Render/Railway.
-FIXED_DOMAIN = "mmdof.ipv64.net"
-
 def get_domain() -> str:
-    # همیشه دامنه‌ی ثابت رو برگردون (اولویت مطلق)
-    env_public = (os.environ.get("PUBLIC_DOMAIN") or "").strip()
-    if env_public:
-        return env_public.replace("https://", "").replace("http://", "").split("/")[0]
-    return FIXED_DOMAIN
+    ctx_host = _request_host_ctx.get()
+    if ctx_host:
+        return ctx_host
+    return (
+        os.environ.get("RENDER_EXTERNAL_URL")
+        or os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+        or os.environ.get("PUBLIC_DOMAIN")
+        or "localhost"
+    ).replace("https://", "").replace("http://", "")
     
 def generate_vless_link(
     uuid: str,
